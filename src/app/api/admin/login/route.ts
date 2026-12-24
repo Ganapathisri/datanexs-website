@@ -5,11 +5,22 @@ export async function POST(req: Request) {
   const { email, password } = await req.json();
   const expectedEmail = (process.env.ADMIN_EMAIL_LOGIN || process.env.ADMIN_EMAIL || "").trim().toLowerCase();
   const expectedPassword = (process.env.ADMIN_PASSWORD || "").trim();
-  const submittedEmail = String(email || "").trim().toLowerCase();
-  const submittedPassword = String(password || "").trim();
 
-  if (!expectedEmail || !expectedPassword || submittedEmail !== expectedEmail || submittedPassword !== expectedPassword) {
-    return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
+  if (!expectedEmail || !expectedPassword) {
+    return NextResponse.json(
+      {
+        error: `Missing env on Vercel — hasEmail: ${Boolean(expectedEmail)}, hasPassword: ${Boolean(expectedPassword)}`,
+      },
+      { status: 500 }
+    );
+  }
+
+  if (String(email || "").trim().toLowerCase() !== expectedEmail) {
+    return NextResponse.json({ error: "Email does not match ADMIN_EMAIL_LOGIN" }, { status: 401 });
+  }
+
+  if (String(password || "").trim() !== expectedPassword) {
+    return NextResponse.json({ error: "Password does not match ADMIN_PASSWORD" }, { status: 401 });
   }
 
   try {
