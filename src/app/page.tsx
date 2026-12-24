@@ -243,11 +243,11 @@ export default function Home() {
       </section>
 
       <footer className="footer">
-        <div className="wrap footer-inner">
-          <div className="brand footer-brand">
-            <span className="brand-mark"><BarChart3 size={23} /></span>
-            <span>Datanexs<small>ANALYTICS • BI • CONSULTING</small></span>
-          </div>
+                                                                                <div className="wrap footer-inner">
+                                                                                <div className="brand footer-brand">
+                                                                                  <img src="/logo.png" alt="Datanexs" className="brand-logo" />
+                                                                                  <span>Datanexs<small>ANALYTICS • BI • CONSULTING</small></span>
+                                                                                </div>
           <div className="footer-contact">
             <a href="mailto:Datanexs.digital@gmail.com">Datanexs.digital@gmail.com</a>
             <a href="https://wa.me/919600058186" target="_blank">WhatsApp: +91 96000 58186</a>

@@ -21,6 +21,7 @@ button, input, select, textarea { font: inherit; }
 .brand { display: flex; align-items: center; gap: 11px; font: 800 24px Manrope; color: var(--navy); letter-spacing: -1px; }
 .brand small { display: block; font: 700 8px 'DM Sans'; letter-spacing: 2px; color: #6b7c93; margin-top: 3px; }
 .brand-mark { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(145deg, #0b2c58, #1687ed); display: grid; place-items: center; color: white; }
+.brand-logo { width: 42px; height: 42px; object-fit: contain; border-radius: 10px; }
 .nav nav { display: flex; align-items: center; gap: 32px; font-size: 13px; font-weight: 600; color: #45556c; }
 .nav nav a:hover { color: var(--blue); }
 .nav-cta { display: flex; align-items: center; gap: 9px; background: var(--navy); color: white !important; padding: 13px 18px; border-radius: 8px; }

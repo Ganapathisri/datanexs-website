@@ -105,9 +105,11 @@ export default function AdminInbox() {
     return (
       <main className="admin-login">
         <form onSubmit={login}>
-          <div className="brand"><span className="brand-mark"><BarChart3 /></span><span>Datanexs<small>ADMIN INBOX</small></span></div>
-          <h1>Welcome back.</h1>
-          <p>Sign in to view customer enquiries and notifications.</p>
+            <div className="brand">
+              <img src="/logo.png" alt="Datanexs" className="brand-logo" />
+              <span>Datanexs<small>ADMIN INBOX</small></span>
+            </div>
+            <h1>Welcome back.</h1><p>Sign in to view customer enquiries and notifications.</p>
           <label>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
           <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
           {error && <div className="notice">{error}</div>}
