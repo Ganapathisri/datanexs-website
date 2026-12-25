@@ -2,9 +2,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { BarChart3, Download, LogOut, Mail, MessageCircle, RefreshCw, Search, ShieldCheck } from "lucide-react";
 
-// inside your page JSX:
-<SampleDashboards />;
-
 type Enquiry = {
   id: string;
   name: string;
