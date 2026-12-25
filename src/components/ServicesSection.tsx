@@ -6,9 +6,39 @@ import { BarChart3, Database, FileSpreadsheet, Sparkles } from "lucide-react";
 type SectionTab = "services" | "samples";
 type ToolTab = "powerbi" | "tableau";
 
+const SAMPLES: Record<
+  ToolTab,
+  {
+    src: string;
+    alt: string;
+    title: string;
+    description: string;
+    ctaLabel: string;
+  }
+> = {
+  powerbi: {
+    src: "/images/powerbi-samples.png",
+    alt: "Power BI sample dashboards: Sales MTD, D2C P&L, Subscription and Churn",
+    title: "Power BI Executive Suite",
+    description:
+      "Sales & Revenue MTD, D2C E-Commerce P&L, and Subscription & Churn views.",
+    ctaLabel: "Request Power BI setup →",
+  },
+  tableau: {
+    src: "/images/tableau-samples.png",
+    alt: "Tableau sample dashboards: Revenue Tracker, D2C P&L, Subscription Metrics",
+    title: "Tableau Analytics Portfolio",
+    description:
+      "Regional branch revenue tracking, channel margin tables, and growth trends.",
+    ctaLabel: "Request Tableau setup →",
+  },
+};
+
 export default function ServicesSection() {
   const [sectionTab, setSectionTab] = useState<SectionTab>("services");
   const [toolTab, setToolTab] = useState<ToolTab>("powerbi");
+
+  const activeSample = SAMPLES[toolTab];
 
   return (
     <section id="services" className="section wrap">
@@ -144,61 +174,31 @@ export default function ServicesSection() {
             </span>
           </div>
 
-          {toolTab === "powerbi" ? (
-            <div className="mt-6">
-              <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                <img
-                  src="/images/powerbi-samples.png"
-                  alt="Power BI sample dashboards: Sales MTD, D2C P&L, Subscription and Churn"
-                  className="w-full object-cover"
-                />
-              </div>
-              <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <h3 className="text-lg font-semibold text-slate-900">
-                    Power BI Executive Suite
-                  </h3>
-                  <p className="text-sm text-slate-600">
-                    Sales &amp; Revenue MTD, D2C E-Commerce P&amp;L, and
-                    Subscription &amp; Churn views.
-                  </p>
-                </div>
-                <a
-                  href="#enquiry"
-                  className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
-                >
-                  Request Power BI setup →
-                </a>
-              </div>
+          <div className="mt-6">
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+              <img
+                src={activeSample.src}
+                alt={activeSample.alt}
+                className="w-full object-cover"
+              />
             </div>
-          ) : (
-            <div className="mt-6">
-              <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                <img
-                  src="/images/tableau-samples.png"
-                  alt="Tableau sample dashboards: Revenue Tracker, D2C P&L, Subscription Metrics"
-                  className="w-full object-cover"
-                />
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h3 className="text-lg font-semibold text-slate-900">
+                  {activeSample.title}
+                </h3>
+                <p className="text-sm text-slate-600">
+                  {activeSample.description}
+                </p>
               </div>
-              <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <h3 className="text-lg font-semibold text-slate-900">
-                    Tableau Analytics Portfolio
-                  </h3>
-                  <p className="text-sm text-slate-600">
-                    Regional branch revenue tracking, channel margin tables, and
-                    growth trends.
-                  </p>
-                </div>
-                <a
-                  href="#enquiry"
-                  className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
-                >
-                  Request Tableau setup →
-                </a>
-              </div>
+              <a
+                href="#enquiry"
+                className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+              >
+                {activeSample.ctaLabel}
+              </a>
             </div>
-          )}
+          </div>
         </div>
       )}
     </section>
