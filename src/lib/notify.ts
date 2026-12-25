@@ -1,15 +1,35 @@
-import { Resend } from "resend";
+import nodemailer from "nodemailer";
 
 export async function sendEmail(to: string, subject: string, html: string) {
-  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) return;
-  const resend = new Resend(process.env.RESEND_API_KEY);
-  const { error } = await resend.emails.send({
-    from: process.env.EMAIL_FROM,
-    to,
-    subject,
-    html,
+  const user = process.env.GMAIL_USER;
+  const pass = process.env.GMAIL_APP_PASSWORD;
+
+  if (!user || !pass) {
+    console.error("Email notification skipped: GMAIL_USER or GMAIL_APP_PASSWORD is missing.");
+    return;
+  }
+
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user,
+      pass,
+    },
   });
-  if (error) console.error("Email notification failed:", error);
+
+  try {
+    const info = await transporter.sendMail({
+      from: `"Datanexs" <${user}>`,
+      to,
+      replyTo: user,
+      subject,
+      html,
+    });
+    console.log("Email sent:", info.messageId, "to", to);
+  } catch (error) {
+    console.error("Email notification failed:", error);
+    throw error;
+  }
 }
 
 export function enquiryHtml(e: Record<string, any>) {
