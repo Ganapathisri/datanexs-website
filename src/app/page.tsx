@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { PACKAGES } from "@/lib/packages";
+import ServicesSection from "@/components/ServicesSection";
 
 export default function Home() {
   const [selected, setSelected] = useState("power-bi");
@@ -106,33 +107,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="services" className="section wrap">
-        <div className="section-heading">
-          <span className="eyebrow">WHAT WE DO</span>
-          <h2>Analytics that works<br /><em>for your business.</em></h2>
-          <p>From spreadsheet automation to executive BI dashboards, we turn disconnected data into a clear operating picture.</p>
-        </div>
-        <div className="service-grid">
-          <article className="service-card">
-            <span className="icon-box"><LineChart /></span>
-            <h3>Power BI & Tableau</h3>
-            <p>Interactive dashboards, KPI tracking, executive reporting and data storytelling.</p>
-            <a href="#enquiry">Discuss dashboard <ArrowRight size={15} /></a>
-          </article>
-          <article className="service-card">
-            <span className="icon-box"><Database /></span>
-            <h3>SQL & Data Solutions</h3>
-            <p>Query development, data modelling, validation and reliable reporting datasets.</p>
-            <a href="#enquiry">Discuss data needs <ArrowRight size={15} /></a>
-          </article>
-          <article className="service-card">
-            <span className="icon-box"><FileSpreadsheet /></span>
-            <h3>Excel & MIS Automation</h3>
-            <p>Reduce manual work with structured reports, automated summaries and templates.</p>
-            <a href="#enquiry">Automate reporting <ArrowRight size={15} /></a>
-          </article>
-        </div>
-      </section>
+      <ServicesSection />
 
       <section id="packages" className="packages-section">
         <div className="wrap">
