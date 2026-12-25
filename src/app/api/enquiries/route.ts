@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 
+export const runtime = "nodejs";
+
 function escapeHtml(value: string) {
   return value
     .replace(/&/g, "&amp;")
@@ -10,31 +12,14 @@ function escapeHtml(value: string) {
     .replace(/'/g, "&#39;");
 }
 
-function getTransporter() {
-  const user = process.env.GMAIL_USER;
-  const pass = process.env.GMAIL_APP_PASSWORD;
-
-  if (!user || !pass) {
-    throw new Error("Missing GMAIL_USER or GMAIL_APP_PASSWORD environment variables.");
-  }
-
-  return nodemailer.createTransport({
-    service: "gmail",
-    auth: { user, pass },
-  });
-}
-
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-
     const name = String(body?.name ?? "").trim();
     const email = String(body?.email ?? "").trim();
     const phone = String(body?.phone ?? "").trim();
     const company = String(body?.company ?? "").trim();
-    const service = String(
-      body?.service ?? body?.package_name ?? body?.packageName ?? ""
-    ).trim();
+    const service = String(body?.service ?? body?.package_name ?? "").trim();
     const message = String(body?.message ?? body?.requirements ?? "").trim();
 
     if (!name || !email) {
@@ -44,8 +29,19 @@ export async function POST(req: Request) {
       );
     }
 
-    const transporter = getTransporter();
-    const fromUser = process.env.GMAIL_USER as string;
+    const gmailUser = process.env.GMAIL_USER;
+    const gmailPass = process.env.GMAIL_APP_PASSWORD;
+    if (!gmailUser || !gmailPass) {
+      return NextResponse.json(
+        { error: "Email service is not configured." },
+        { status: 500 }
+      );
+    }
+
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: { user: gmailUser, pass: gmailPass },
+    });
 
     const safeName = escapeHtml(name);
     const safeEmail = escapeHtml(email);
@@ -57,10 +53,9 @@ export async function POST(req: Request) {
       "<br/>"
     );
 
-    // 1. Send enquiry details to Datanexs
     await transporter.sendMail({
-      from: `"Datanexs Website" <${fromUser}>`,
-      to: fromUser,
+      from: `"Datanexs Website" <${gmailUser}>`,
+      to: gmailUser,
       replyTo: email,
       subject: `New Enquiry from ${name} — Datanexs`,
       html: `
@@ -74,15 +69,15 @@ export async function POST(req: Request) {
       `,
     });
 
-    // 2. Send automatic Thank-You email to the customer
     await transporter.sendMail({
-      from: `"Datanexs" <${fromUser}>`,
+      from: `"Datanexs" <${gmailUser}>`,
       to: email,
-      replyTo: fromUser,
+      replyTo: gmailUser,
       subject: "Thank you for contacting Datanexs",
       html: `
         <h2>Hi ${safeName},</h2>
-        <p>Thank you for reaching out to Datanexs. We have received your enquiry and will get back to you shortly.</p>
+        <p>Thank you for reaching out to <strong>Datanexs</strong>. We have received your enquiry and will get back to you shortly.</p>
+        <p>Best regards,<br/><strong>Selvaganapathi Sekar</strong><br/>Datanexs — Analytics &amp; BI Consulting</p>
       `,
     });
 

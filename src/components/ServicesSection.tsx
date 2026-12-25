@@ -11,14 +11,16 @@ export default function ServicesSection() {
   const [toolTab, setToolTab] = useState<ToolTab>("powerbi");
 
   return (
-    <section id="enquiry" className="mx-auto max-w-6xl px-6 py-16">
+    <section id="services" className="section wrap">
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <div>
-          <h2 className="text-4xl font-bold tracking-tight text-slate-900">
-            Analytics that works{" "}
-            <span className="text-blue-600">for your business.</span>
+        <div className="section-heading">
+          <span className="eyebrow">WHAT WE DO</span>
+          <h2>
+            Analytics that works
+            <br />
+            <em>for your business.</em>
           </h2>
-          <p className="mt-3 max-w-2xl text-slate-600">
+          <p>
             From spreadsheet automation to executive BI dashboards, we turn
             disconnected data into a clear operating picture.
           </p>
@@ -60,75 +62,57 @@ export default function ServicesSection() {
       </div>
 
       {sectionTab === "services" ? (
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-              <BarChart3 className="h-5 w-5" />
-            </div>
-            <h3 className="mt-6 text-lg font-semibold text-slate-900">
-              Power BI &amp; Tableau
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-500">
+        <div className="service-grid mt-8">
+          <article className="service-card">
+            <span className="icon-box">
+              <BarChart3 />
+            </span>
+            <h3>Power BI &amp; Tableau</h3>
+            <p>
               Interactive dashboards, KPI tracking, executive reporting and data
               storytelling.
             </p>
-            <div className="mt-6 flex items-center gap-4 text-sm font-medium">
-              <a href="#enquiry" className="text-blue-600 hover:underline">
-                Discuss dashboard →
-              </a>
+            <div className="mt-4 flex items-center gap-4">
+              <a href="#enquiry">Discuss dashboard →</a>
               <button
                 type="button"
                 onClick={() => {
                   setSectionTab("samples");
                   setToolTab("powerbi");
                 }}
-                className="text-slate-600 underline underline-offset-4 hover:text-slate-900"
+                className="text-sm font-semibold text-blue-600 underline underline-offset-4"
               >
                 View samples
               </button>
             </div>
-          </div>
+          </article>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-              <Database className="h-5 w-5" />
-            </div>
-            <h3 className="mt-6 text-lg font-semibold text-slate-900">
-              SQL &amp; Data Solutions
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-500">
+          <article className="service-card">
+            <span className="icon-box">
+              <Database />
+            </span>
+            <h3>SQL &amp; Data Solutions</h3>
+            <p>
               Query development, data modelling, validation and reliable
               reporting datasets.
             </p>
-            <a
-              href="#enquiry"
-              className="mt-6 inline-block text-sm font-medium text-blue-600 hover:underline"
-            >
-              Discuss data needs →
-            </a>
-          </div>
+            <a href="#enquiry">Discuss data needs →</a>
+          </article>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-              <FileSpreadsheet className="h-5 w-5" />
-            </div>
-            <h3 className="mt-6 text-lg font-semibold text-slate-900">
-              Excel &amp; MIS Automation
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-500">
+          <article className="service-card">
+            <span className="icon-box">
+              <FileSpreadsheet />
+            </span>
+            <h3>Excel &amp; MIS Automation</h3>
+            <p>
               Reduce manual work with structured reports, automated summaries and
               templates.
             </p>
-            <a
-              href="#enquiry"
-              className="mt-6 inline-block text-sm font-medium text-blue-600 hover:underline"
-            >
-              Automate reporting →
-            </a>
-          </div>
+            <a href="#enquiry">Automate reporting →</a>
+          </article>
         </div>
       ) : (
-        <div className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:p-8">
+        <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:p-8">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
             <div className="inline-flex rounded-xl bg-slate-100 p-1">
               <button
@@ -175,8 +159,8 @@ export default function ServicesSection() {
                     Power BI Executive Suite
                   </h3>
                   <p className="text-sm text-slate-600">
-                    Includes Sales &amp; Revenue MTD, D2C E-Commerce P&amp;L,
-                    and Subscription &amp; Churn views.
+                    Sales &amp; Revenue MTD, D2C E-Commerce P&amp;L, and
+                    Subscription &amp; Churn views.
                   </p>
                 </div>
                 <a
@@ -202,8 +186,8 @@ export default function ServicesSection() {
                     Tableau Analytics Portfolio
                   </h3>
                   <p className="text-sm text-slate-600">
-                    Includes regional branch revenue tracking, channel margin
-                    tables, and growth trends.
+                    Regional branch revenue tracking, channel margin tables, and
+                    growth trends.
                   </p>
                 </div>
                 <a
