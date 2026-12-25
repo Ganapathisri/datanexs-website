@@ -1,44 +1,39 @@
-import { NextResponse } from "next/server";
-import { isAdmin } from "@/lib/admin";
-import { supabaseAdmin } from "@/lib/supabase";
+import nodemailer from "nodemailer";
 
-const ALLOWED_STATUSES = [
-  "new",
-  "contacted",
-  "discussion",
-  "quotation_sent",
-  "confirmed",
-  "completed",
-  "archived",
-];
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: process.env.GMAIL_USER,
+    pass: process.env.GMAIL_APP_PASSWORD,
+  },
+});
 
-export async function GET() {
-  if (!(await isAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const { data, error } = await supabaseAdmin()
-    .from("enquiries")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(500);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ enquiries: data || [] });
-}
+// 1. Send enquiry details to YOU
+await transporter.sendMail({
+  from: `"Datanexs Website" <${process.env.GMAIL_USER}>`,
+  to: process.env.GMAIL_USER,
+  replyTo: email,
+  subject: `New Enquiry from ${name} — Datanexs`,
+  html: `
+    <h2>New Website Enquiry</h2>
+    <p><strong>Name:</strong> ${name}</p>
+    <p><strong>Email:</strong> ${email}</p>
+    <p><strong>Phone:</strong> ${phone || "Not provided"}</p>
+    <p><strong>Company:</strong> ${company || "Not provided"}</p>
+    <p><strong>Service:</strong> ${service || "General Enquiry"}</p>
+    <p><strong>Message:</strong><br/>${message.replace(/\n/g, "<br/>")}</p>
+  `,
+});
 
-export async function PATCH(req: Request) {
-  if (!(await isAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const body = await req.json();
-  const update: Record<string, any> = {};
-
-  if (body.status !== undefined) {
-    if (!ALLOWED_STATUSES.includes(body.status)) {
-      return NextResponse.json({ error: "Invalid status" }, { status: 400 });
-    }
-    update.status = body.status;
-  }
-  if (typeof body.is_read === "boolean") {
-    update.is_read = body.is_read;
-  }
-
-  const { error } = await supabaseAdmin().from("enquiries").update(update).eq("id", body.id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ success: true });
-}   
+// 2. Send automatic Thank-You email to the CUSTOMER
+await transporter.sendMail({
+  from: `"Datanexs" <${process.env.GMAIL_USER}>`,
+  to: email,
+  replyTo: process.env.GMAIL_USER,
+  subject: "Thank you for contacting Datanexs",
+  html: `
+    <h2>Hi ${name},</h2>
+    <p>Thank you for reaching out to <strong>Datanexs</strong>. We have received your enquiry and will get back to you shortly.</p>
+    <p>Best regards,<br/><strong>Selvaganapathi Sekar</strong><br/>Datanexs — Analytics & BI Consulting</p>
+  `,
+});
