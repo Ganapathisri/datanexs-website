@@ -2,6 +2,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { BarChart3, Download, LogOut, Mail, MessageCircle, RefreshCw, Search, ShieldCheck } from "lucide-react";
 
+// inside your page JSX:
+<SampleDashboards />;
+
 type Enquiry = {
   id: string;
   name: string;
@@ -23,7 +26,7 @@ type Enquiry = {
 
 export default function AdminInbox() {
   const [logged, setLogged] = useState(false);
-  const [email, setEmail] = useState("Datanexs.digital@gmail.com");
+  const [email, setEmail] = useState("datanexs.digital@gmail.com");
   const [password, setPassword] = useState("");
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   const [error, setError] = useState("");
