@@ -1,64 +1,97 @@
 import { NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase";
-import { PACKAGE_MAP } from "@/lib/packages";
-import { enquiryHtml, sendEmail } from "@/lib/notify";
+import nodemailer from "nodemailer";
 
-export const runtime = "nodejs";
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function getTransporter() {
+  const user = process.env.GMAIL_USER;
+  const pass = process.env.GMAIL_APP_PASSWORD;
+
+  if (!user || !pass) {
+    throw new Error("Missing GMAIL_USER or GMAIL_APP_PASSWORD environment variables.");
+  }
+
+  return nodemailer.createTransport({
+    service: "gmail",
+    auth: { user, pass },
+  });
+}
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const required = ["name", "email", "phone", "country", "requirements", "packageId"];
-    for (const key of required) {
-      if (!String(body[key] || "").trim()) {
-        return NextResponse.json({ error: `Missing required field: ${key}` }, { status: 400 });
-      }
+
+    const name = String(body?.name ?? "").trim();
+    const email = String(body?.email ?? "").trim();
+    const phone = String(body?.phone ?? "").trim();
+    const company = String(body?.company ?? "").trim();
+    const service = String(
+      body?.service ?? body?.package_name ?? body?.packageName ?? ""
+    ).trim();
+    const message = String(body?.message ?? body?.requirements ?? "").trim();
+
+    if (!name || !email) {
+      return NextResponse.json(
+        { error: "Name and email are required." },
+        { status: 400 }
+      );
     }
 
-    const pkg = PACKAGE_MAP[body.packageId];
-    if (!pkg) {
-      return NextResponse.json({ error: "Invalid package selected." }, { status: 400 });
-    }
+    const transporter = getTransporter();
+    const fromUser = process.env.GMAIL_USER as string;
 
-    const id = "DNX-" + Date.now().toString().slice(-8);
-    const enquiry = {
-      id,
-      name: String(body.name).slice(0, 120),
-      email: String(body.email).slice(0, 180),
-      phone: String(body.phone).slice(0, 40),
-      company: String(body.company || "").slice(0, 180),
-      country: String(body.country).slice(0, 80),
-      industry: String(body.industry || "").slice(0, 100),
-      package_id: pkg.id,
-      package_name: pkg.name,
-      budget: String(body.budget || "").slice(0, 80),
-      tools: String(body.tools || "").slice(0, 100),
-      timeline: String(body.timeline || "").slice(0, 100),
-      requirements: String(body.requirements).slice(0, 8000),
-      additional: String(body.additional || "").slice(0, 4000),
-      status: "new",
-      is_read: false,
-    };
+    const safeName = escapeHtml(name);
+    const safeEmail = escapeHtml(email);
+    const safePhone = escapeHtml(phone || "Not provided");
+    const safeCompany = escapeHtml(company || "Not provided");
+    const safeService = escapeHtml(service || "General Enquiry");
+    const safeMessage = escapeHtml(message || "No message provided").replace(
+      /\r?\n/g,
+      "<br/>"
+    );
 
-    const { error } = await supabaseAdmin().from("enquiries").insert(enquiry);
-    if (error) throw error;
+    // 1. Send enquiry details to Datanexs
+    await transporter.sendMail({
+      from: `"Datanexs Website" <${fromUser}>`,
+      to: fromUser,
+      replyTo: email,
+      subject: `New Enquiry from ${name} — Datanexs`,
+      html: `
+        <h2>New Website Enquiry</h2>
+        <p><strong>Name:</strong> ${safeName}</p>
+        <p><strong>Email:</strong> ${safeEmail}</p>
+        <p><strong>Phone:</strong> ${safePhone}</p>
+        <p><strong>Company:</strong> ${safeCompany}</p>
+        <p><strong>Service:</strong> ${safeService}</p>
+        <p><strong>Message:</strong><br/>${safeMessage}</p>
+      `,
+    });
 
-    const adminEmail = process.env.ADMIN_EMAIL || "Datanexs.digital@gmail.com";
-    await Promise.allSettled([
-      sendEmail(adminEmail, `New Datanexs Enquiry – ${id} (${pkg.name})`, enquiryHtml(enquiry)),
-      sendEmail(
-        enquiry.email,
-        `We received your Datanexs enquiry – ${id}`,
-        `<p>Hi ${enquiry.name},</p>
-         <p>Thank you for contacting <b>Datanexs</b>. We received your enquiry for <b>${pkg.name}</b> (Ref: <b>${id}</b>).</p>
-         <p>Selvaganapathi will review your requirements and get back to you shortly.</p>
-         <p>Regards,<br/>Datanexs · Datanexs.digital@gmail.com · +91 96000 58186</p>`
-      ),
-    ]);
+    // 2. Send automatic Thank-You email to the customer
+    await transporter.sendMail({
+      from: `"Datanexs" <${fromUser}>`,
+      to: email,
+      replyTo: fromUser,
+      subject: "Thank you for contacting Datanexs",
+      html: `
+        <h2>Hi ${safeName},</h2>
+        <p>Thank you for reaching out to Datanexs. We have received your enquiry and will get back to you shortly.</p>
+      `,
+    });
 
-    return NextResponse.json({ success: true, enquiryId: id });
-  } catch (e: any) {
-    console.error(e);
-    return NextResponse.json({ error: e.message || "Unable to submit enquiry." }, { status: 500 });
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error("Enquiry email error:", err);
+    return NextResponse.json(
+      { error: "Failed to send enquiry email." },
+      { status: 500 }
+    );
   }
 }
